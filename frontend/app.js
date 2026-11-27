@@ -206,10 +206,14 @@ async function mine() {
     }
 }
 
+
 async function quality() {
     try {
-        const q = await get('/api/data-quality');
+        // Allow the quality report up to 3 minutes, like data mining.
+        const q = await get('/api/data-quality', 180000);
+
         const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+
         $('quality-data').innerHTML = `<dl>
             ${row('Source', q.source_file)}
             ${row('Rows', number(q.rows))}
@@ -221,9 +225,12 @@ async function quality() {
             ${row('Dataset', 'UCI Online Retail (UK). Findings describe this dataset only.')}
         </dl>`;
     } catch (error) {
-        $('quality-data').textContent = 'Unable to load quality report: ' + error.message;
+        console.error('Data quality error:', error);
+        $('quality-data').textContent =
+            'Unable to load quality report: ' + error.message;
     }
 }
+
 
 document.querySelectorAll('[data-refresh]').forEach(b => b.onclick = () => { load(); quality(); });
 $('mine').onclick = mine;
