@@ -1,3 +1,14 @@
-"""Convenience launcher: run from the project root with `python run.py`."""
-import subprocess,sys
-subprocess.run([sys.executable,'-m','uvicorn','backend.main:app','--reload','--host','127.0.0.1','--port','8000'],check=True)
+
+import os
+import uvicorn
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "10000"))
+
+    uvicorn.run(
+        "backend.main:app",
+        host="0.0.0.0",
+        port=port,
+        proxy_headers=True,
+        forwarded_allow_ips="*"
+    )
