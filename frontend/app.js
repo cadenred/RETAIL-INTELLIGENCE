@@ -1,4 +1,4 @@
-const API = window.API_BASE || 'http://127.0.0.1:8000';
+const API = window.API_BASE || 'https://retail-intelligence-api-h05i.onrender.com';
 
 let trendChart, productChart, overview;
 
