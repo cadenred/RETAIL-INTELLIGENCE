@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RetailIQ</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') ||
+      (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      if (localStorage.getItem('nav') === 'closed') document.documentElement.classList.add('nav-closed'); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 6.4l7.4 1.2M7.3 8.3l3.6 7.5M16.9 10.3l-3.8 5.8"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+  </svg>
+
+  <aside id="sidebar">
+    <div class="brand">Retail<b>IQ</b></div>
+    <p class="tag">Retail analytics</p>
+    <nav>
+      <a href="#overview" data-view="overview"><svg class="ic"><use href="#i-home"/></svg>Overview</a>
+      <a href="#sales" data-view="sales"><svg class="ic"><use href="#i-bars"/></svg>Sales analytics</a>
+      <a href="#mining" data-view="mining"><svg class="ic"><use href="#i-nodes"/></svg>Data mining</a>
+      <a href="#quality" data-view="quality"><svg class="ic"><use href="#i-db"/></svg>Data quality</a>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <button class="round" id="menu" aria-label="Toggle sidebar"><svg class="ic"><use href="#i-menu"/></svg></button>
+      <div class="titles">
+        <h1 id="title">Overview</h1>
+        <p id="subtitle">Sales and customer activity at a glance</p>
+      </div>
+      <button class="round" id="theme" aria-label="Switch theme"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button class="solid" data-refresh><svg class="ic"><use href="#i-refresh"/></svg>Refresh</button>
+    </header>
+
+    <section class="view" id="v-overview">
+      <div class="kpis" id="kpis">
+        <article class="hot"><small>Revenue (GBP)</small><strong>—</strong></article>
+        <article><small>Invoices</small><strong>—</strong></article>
+        <article><small>Customers</small><strong>—</strong></article>
+        <article><small>Products</small><strong>—</strong></article>
+      </div>
+      <article class="panel">
+        <h2>Monthly revenue</h2>
+        <div class="chart"><canvas id="trend"></canvas></div>
+      </article>
+    </section>
+
+    <section class="view" id="v-sales">
+      <article class="panel">
+        <h2>Top products by revenue</h2>
+        <div class="chart tall"><canvas id="products"></canvas></div>
+      </article>
+      <article class="panel">
+        <h2>Ranking</h2>
+        <ol class="rank" id="rank"></ol>
+      </article>
+    </section>
+
+    <section class="view" id="v-mining">
+      <button class="slide" id="mine">
+        <span class="orb"><svg class="ic"><use href="#i-play"/></svg></span>
+        <span class="label">Run analysis</span>
+      </button>
+
+      <article class="panel">
+        <h2>Products bought together</h2>
+        <p class="note">Apriori rules. A lift above 1 means the products appear together more often than chance.</p>
+        <div id="basket-info" class="chips"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>If customer buys</th><th>Then also</th><th>Support</th><th>Conf.</th><th>Lift</th></tr></thead>
+            <tbody id="rules"><tr><td colspan="5">Run the analysis to see rules.</td></tr></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Customer segments</h2>
+        <p id="silhouette" class="note">K-means on recency, frequency and spend. Run the analysis to see segments.</p>
+        <div id="segments"></div>
+        <div id="cluster-evaluation"></div>
+        <div id="mining-info" class="note"></div>
+      </article>
+    </section>
+
+    <section class="view" id="v-quality">
+      <article class="panel">
+        <h2>Dataset quality</h2>
+        <div id="quality-data" class="note">Loading…</div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="Primary">
+    <a href="#overview" data-view="overview" aria-label="Overview"><svg class="ic"><use href="#i-home"/></svg></a>
+    <a href="#sales" data-view="sales" aria-label="Sales analytics"><svg class="ic"><use href="#i-bars"/></svg></a>
+    <button class="fab" data-refresh aria-label="Refresh data"><svg class="ic"><use href="#i-refresh"/></svg></button>
+    <a href="#mining" data-view="mining" aria-label="Data mining"><svg class="ic"><use href="#i-nodes"/></svg></a>
+    <a href="#quality" data-view="quality" aria-label="Data quality"><svg class="ic"><use href="#i-db"/></svg></a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
