@@ -1,4 +1,4 @@
-const API = window.API_BASE || 'https://retail-intelligence-api-h05i.onrender.com';
+const API = (window.API_BASE || 'https://retail-intelligence-api-h05i.onrender.com').replace(/\/$/, '');
 
 let trendChart, productChart, overview;
 
@@ -8,10 +8,31 @@ const number = n => Number(n || 0).toLocaleString('en-GB');
 const percent = n => `${(Number(n || 0) * 100).toFixed(2)}%`;
 const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-async function get(path) {
-    const response = await fetch(API + path);
-    if (!response.ok) throw new Error(await response.text());
-    return response.json();
+async function get(path, timeoutMs = 30000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(API + path, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal
+        });
+        if (!response.ok) {
+            const detail = await response.text();
+            throw new Error(`API ${response.status}: ${detail.slice(0, 500)}`);
+        }
+        return await response.json();
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            throw new Error(`The request to ${path} timed out. The backend may still be processing it.`);
+        }
+        if (error instanceof TypeError) {
+            throw new Error(`Could not reach the API at ${API}. Check the Render service and browser CORS settings.`);
+        }
+        throw error;
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 /* ---------- screens ---------- */
@@ -113,18 +134,19 @@ async function load() {
         drawCharts();
     } catch (error) {
         console.error(error);
-        alert('Could not load dashboard. Check that the API is running. ' + error.message);
+        alert('Could not load dashboard. ' + error.message);
     }
 }
 
 async function mine() {
     const button = $('mine');
     const label = button.querySelector('.label');
-    label.textContent = 'Analysing…';
+    label.textContent = 'Analysing… this may take a little while';
     button.disabled = true;
 
     try {
-        const data = await get('/api/mining');
+        // Mining is heavier than dashboard reads; allow up to 3 minutes in the browser.
+        const data = await get('/api/mining', 180000);
         const basket = data.market_basket;
         const clustering = data.customer_segmentation;
 
@@ -142,6 +164,7 @@ async function mine() {
         $('basket-info').innerHTML = `
             <span><b>${number(basket.transactions)}</b> transactions</span>
             <span><b>${basket.candidate_products}</b> of ${basket.candidate_limit} candidate products</span>
+            <span>Maximum itemset length <b>${basket.max_itemset_length ?? 3}</b></span>
             <span>Min. support <b>${percent(basket.min_support)}</b></span>
             <span>Min. confidence <b>${percent(basket.min_confidence)}</b></span>`;
 
